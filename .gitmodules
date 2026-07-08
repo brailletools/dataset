@@ -1,0 +1,6 @@
+[submodule "data/angelina"]
+	path = data/angelina
+	url = https://github.com/IlyaOvodov/AngelinaDataset
+[submodule "data/dsbi"]
+	path = data/dsbi
+	url = https://github.com/yeluo1994/DSBI
