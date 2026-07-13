@@ -58,6 +58,7 @@ Trained model weights.
 | File | Description |
 |------|-------------|
 | `cell_classifier.pt` | MobileNetV2 dot classifier trained on Angelina single-sided images |
+| `cell_detector.pt` | YOLOv8n single-class (localization-only) cell detector. Trained on `angelina` + `dsbi` + `braille_natural`, tiled to a native pixel size that lands cells at a fixed target density (see `brailleocr/prepare_yolo_dataset.py`) rather than used as whole pages — this took real-world detection quality from unusable to comparable with a 26M-param third-party model despite this one being 3M params. mAP50 0.995 / mAP50-95 0.864 on held-out val. `TARGET_CELL_PX`/`TILE_SIZE` in `brailleocr/dot_pattern_utils.py` must stay in sync with whatever this checkpoint was trained on — if retrained, recheck those constants. |
 
 ## Downloading submodules
 
