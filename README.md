@@ -61,10 +61,13 @@ Sample `.brf` (Braille Ready Format) files for testing the braille2latex convert
 
 Trained model weights.
 
-| File                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell_classifier.pt` | MobileNetV2 dot classifier trained on Angelina single-sided images                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `cell_detector.pt`   | YOLOv8n single-class (localization-only) cell detector. Trained on `angelina` + `dsbi` + `braille_natural`, tiled to a native pixel size that lands cells at a fixed target density (see `brailleocr/prepare_yolo_dataset.py`) rather than used as whole pages — this took real-world detection quality from unusable to comparable with a 26M-param third-party model despite this one being 3M params. mAP50 0.995 / mAP50-95 0.864 on held-out val. `TARGET_CELL_PX`/`TILE_SIZE` in `brailleocr/dot_pattern_utils.py` must stay in sync with whatever this checkpoint was trained on — if retrained, recheck those constants. |
+| File | Description |
+| --- | --- |
+| `cell_classifier.pt`, `.onnx` | MobileNetV2 six-dot classifier. Trained 2026-11-27 on the Angelina and DSBI training splits, front and back sides, with narrow cell boxes. |
+| `cell_detector.pt`, `.onnx` | YOLOv8n single-class cell detector, trained 2026-11-27 on the `angelina`, `dsbi` and `braille_natural` training splits and images without Braille, with narrow cell boxes (width about 0.54 of the cell pitch), tiled so a box is 30 px wide. `TARGET_CELL_PX` and the box shape in `brailleocr/dot_pattern_utils.py` must match. |
+
+The training code is in `brailletools/braille-training`. The `.onnx` files are what the web
+editor runs; the metadata of the detector's names Ultralytics' AGPL-3.0 licence.
 
 ## Downloading submodules
 
