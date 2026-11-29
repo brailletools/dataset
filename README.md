@@ -67,7 +67,7 @@ Trained model weights.
 | `cell_detector.pt`, `.onnx`   | YOLOv8n single-class cell detector, trained 2026-11-28 on the `angelina`, `dsbi` and `braille_natural` training splits and images without Braille, with narrow cell boxes (width about 0.54 of the cell pitch), tiled so a box is 30 px wide. `TARGET_CELL_PX` and the box shape in `brailleocr/dot_pattern_utils.py` must match. It finds the raised dots of the side facing the camera, lit from the top of the page: on DSBI it learned only the front-side labels, so dents from the other side are background. `readPage` in `brailleocr` reads light from the bottom, or the other side, by inverting or mirroring the image. |
 
 The training code is in `brailletools/braille-training`. The `.onnx` files are what the web
-editor runs; the metadata of the detector's names Ultralytics' AGPL-3.0 licence.
+editor runs; the detector's embedded metadata identifies Ultralytics, which is licensed under the AGPL-3.0.
 
 ## Downloading submodules
 
