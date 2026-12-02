@@ -61,9 +61,9 @@ Sample `.brf` (Braille Ready Format) files for testing the braille2latex convert
 
 Trained model weights.
 
-| File                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell_classifier.pt`, `.onnx` | MobileNetV2 six-dot classifier. A release model (see below), trained 2026-11-29 on Angelina and DSBI, front and back sides, with narrow cell boxes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| File                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cell_classifier.pt`, `.onnx` | MobileNetV2 six-dot classifier. A release model (see below), trained 2026-11-29 on Angelina and DSBI, front and back sides, with narrow cell boxes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `cell_detector.pt`, `.onnx`   | YOLOv8n single-class cell detector, a release model (see below) trained 2026-11-29 on `angelina`, `dsbi`, `braille_natural` and images without Braille, with narrow cell boxes (width about 0.54 of the cell pitch), tiled so a box is 30 px wide. `TARGET_CELL_PX` and the box shape in `brailleocr/dot_pattern_utils.py` must match. It finds the raised dots of the side facing the camera, lit from the top of the page: on DSBI it learned only the front-side labels, so dents from the other side are background. `readPage` in `brailleocr` reads light from the bottom, or the other side, by inverting or mirroring the image. |
 
 **Release models.** These weights also train on test sets that had already been looked at: the
@@ -74,6 +74,41 @@ trained on nor used to choose.
 
 The training code is in `brailletools/braille-training`. The `.onnx` files are what the web
 editor runs; the detector's embedded metadata identifies Ultralytics, which is licensed under the AGPL-3.0.
+
+#### Publishing the weights
+
+`scripts/publish_models.py` makes the files in `models/` from the local training outputs. The
+detector's training outputs record local paths, so the script:
+
+- in `cell_detector.pt`, sets the `git` record to `None` and makes the `data`, `project` and
+  `save_dir` training arguments relative;
+- in `cell_detector.onnx`, replaces the `description` metadata field;
+- copies both classifier files unchanged.
+
+It stops with an error if an output still holds a local path or user name, or if a tensor or
+initializer changed. With `--published-dir`, it also checks the files in that folder. It needs
+torch, ultralytics and onnx, which the `export` environment of a sibling `braille-training`
+checkout provides. Loading a `.pt` file can run code, so only use files you produced yourself.
+
+```bash
+../braille-training/.pixi/envs/export/bin/python scripts/publish_models.py \
+    --run-dir ../retrain/box-shape --arm release \
+    --description "Braille cell detector (YOLOv8n), front side, narrow boxes, release model trained 2026-11-29" \
+    --out-dir "$TMPDIR/publish" --published-dir models
+```
+
+To publish new weights, run it without `--published-dir`, copy the four model files from the
+`--out-dir` folder to `models/`, run it again with `--published-dir models`, and replace the
+table below with the `sha256.md` it writes.
+
+SHA-256 of the current release, as local training output and as published here:
+
+| File                   | Local SHA-256                                                      | Published SHA-256                                                  |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `cell_detector.pt`     | `87b7f4ea6320e41cc5aa0ca00e48f98e926fabd647360cc7bea5d392756930f0` | `820dec6e49c18d111cf183014777b6056b9831fac00ac51454a01e33e4f48d39` |
+| `cell_detector.onnx`   | `a2e114596323f3253faa2876193fc6f3600aa498335b31d4aa73f70aeaa50a2d` | `deffdd1eeb3f109056b3af876313eed2b6c0f0ddcb8cc90dfcb9effe7a856ca0` |
+| `cell_classifier.pt`   | `6252ac5adf3f18a3eb0891419dd0abbf83b2a7c839c41fdea4b69121de6cbb9f` | `6252ac5adf3f18a3eb0891419dd0abbf83b2a7c839c41fdea4b69121de6cbb9f` |
+| `cell_classifier.onnx` | `78ce6e51d4957b8e0916f03c71360dec7bd92418a76e599633aa233b13a20f08` | `78ce6e51d4957b8e0916f03c71360dec7bd92418a76e599633aa233b13a20f08` |
 
 ## Downloading submodules
 
